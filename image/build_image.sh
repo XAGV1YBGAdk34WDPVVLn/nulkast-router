@@ -50,7 +50,22 @@ tar --zstd -xf "${CACHE_DIR}/${IB_TAR}" -C "${WORK_DIR}"
 
 FILES_DIR="/tmp/overlay-files"
 rm -rf "${FILES_DIR}"
-mkdir -p "${FILES_DIR}/etc/dropbear" "${FILES_DIR}/etc/uci-defaults" "${FILES_DIR}/etc/modules.d"
+mkdir -p "${FILES_DIR}/etc/dropbear" "${FILES_DIR}/etc/uci-defaults" "${FILES_DIR}/etc/modules.d" "${FILES_DIR}/usr/sbin"
+
+# 0. Install read-only AP telemetry helper for least-privilege firewall polling
+cat > "${FILES_DIR}/usr/sbin/ap-telemetry" <<'EOF'
+#!/bin/sh
+echo "HOST:$(uci -q get system.@system[0].hostname || echo ap)"
+t=$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo "")
+[ -n "$t" ] && echo "TEMP:$((t / 1000))"
+spd=$(cat /sys/class/net/eth1/speed 2>/dev/null || echo "")
+[ -n "$spd" ] && echo "UPLINK:$spd"
+echo "BAND:5G"
+iwinfo phy1-ap0 assoclist 2>/dev/null || true
+echo "BAND:2G"
+iwinfo phy0-ap0 assoclist 2>/dev/null || true
+EOF
+chmod 755 "${FILES_DIR}/usr/sbin/ap-telemetry"
 
 # 1. Bake SSH public key (required for key-only Dropbear)
 if [[ -f "${SSH_PUBKEY_FILE}" && -s "${SSH_PUBKEY_FILE}" ]]; then
@@ -170,6 +185,7 @@ PACKAGES=(
   -odhcpd-ipv6only
   -odhcpd
   -firewall4
+  -luci-app-firewall
   -nftables
   -kmod-nft-offload
   -ppp
