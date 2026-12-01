@@ -64,6 +64,8 @@ echo "BAND:5G"
 iwinfo phy1-ap0 assoclist 2>/dev/null || true
 echo "BAND:2G"
 iwinfo phy0-ap0 assoclist 2>/dev/null || true
+echo "BAND:2G-IOT"
+iwinfo phy0-ap1 assoclist 2>/dev/null || true
 EOF
 chmod 755 "${FILES_DIR}/usr/sbin/ap-telemetry"
 
