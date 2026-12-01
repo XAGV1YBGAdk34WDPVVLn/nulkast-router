@@ -1,0 +1,9 @@
+# Local secrets, caches & build artifacts (never commit)
+backups/
+config/router.env
+.image-cache/
+dist/
+*.tar.gz
+*.bin
+*.key
+.DS_Store
