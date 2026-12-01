@@ -109,11 +109,15 @@ If replacing an existing Wi-Fi router:
 ## Management Commands
 
 ```bash
-make image-build   # Build custom OpenWrt sysupgrade.bin in Docker
-ROUTER_HOST=10.100.0.2 make backup   # Pull /etc/config tarball to backups/ (gitignored)
-ROUTER_HOST=10.100.0.2 make audit    # Show live firmware, IPs, bridge, Wi-Fi, ports & services
-ROUTER_HOST=10.100.0.2 make verify   # Post-change verification check
+make image-build                                           # Build custom OpenWrt sysupgrade.bin in Docker
+ROUTER_HOST=10.100.0.2 make backup                         # Pull /etc/config tarball to backups/ (gitignored)
+ROUTER_HOST=10.100.0.2 make audit                          # Show live firmware, IPs, bridge, Wi-Fi, ports & services
+ROUTER_HOST=10.100.0.2 ./scripts/flint2.sh mac-deny <mac>  # Kick & permanently block a MAC from Wi-Fi
 ```
+
+## Optional Features Included
+- **Least-Privilege AP Telemetry (`/usr/sbin/ap-telemetry`):** Pre-baked read-only telemetry helper so an upstream firewall (like `nulkast-fw`) can poll Wi-Fi client bands, RSSI, PHY rates, CPU temp, and uplink speed using a restricted SSH key (`no-port-forwarding,no-pty,command="/usr/sbin/ap-telemetry"`).
+- **Isolated IoT VLAN (802.1Q VLAN 20):** Add an unmanaged `br-iot` bridge on `eth1.20` paired with a dedicated 2.4 GHz `psk2` SSID (`isolate='1'`) so IoT devices stay completely isolated from your main LAN over the same 2.5GbE trunk cable.
 
 ## Emergency U-Boot Recovery
 

@@ -23,8 +23,8 @@
 
 | Radio | Band | Interface | Default Channel | Width | Tx Power (US) | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `radio0` | 2.4 GHz | `phy0-ap0` | `auto` | `HE20` | `20 dBm` | `legacy_rates=0`; slightly lower Tx power encourages dual-band clients onto 5 GHz |
-| `radio1` | 5 GHz | `phy1-ap0` | `149` (UNII-3) | `HE80` | `30 dBm` | Non-DFS (0-second boot) + full US FCC `30 dBm` (`1000 mW`) vs `23 dBm` on Ch 36–48 |
+| `radio0` | 2.4 GHz | `phy0-ap0` (+ optional `phy0-ap1` IoT) | `11` (or quietest of `1/6/11`) | `HE20` | `20 dBm` | `legacy_rates=0`; lower Tx power naturally steers dual-band clients onto 5 GHz |
+| `radio1` | 5 GHz | `phy1-ap0` | `149` / `153` (UNII-3) | `HE80` | `30 dBm` | Non-DFS (0-second boot) + full US FCC `30 dBm` (`1000 mW`) vs `23 dBm` on Ch 36–48 |
 
 - **Hardware Offload:** `/etc/modules.d/99-mt7915e-wed` sets `mt7915e wed_enable=Y` (verified via `/sys/module/mt7915e/parameters/wed_enable`).
 - **Security:** `sae-mixed` (WPA2/WPA3 Transitional) with `ieee80211w=1` (PMF optional), `ieee80211k=1`, `bss_transition=1`, and `ieee80211r=0` (avoids single-AP FT auth loops on mixed/IoT clients).
